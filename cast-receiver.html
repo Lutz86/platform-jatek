@@ -12,7 +12,7 @@
 #list div.on{background:#0e7490;opacity:1;font-weight:700}
 cast-media-player{--background-color:#0b1220}</style></head><body>
 <div id="wrap"><div id="main"><img id="cover"><div id="station">Rádió</div><div id="track"></div>
-<div id="moncsi" style="display:none;position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:3vh 4vh;border-radius:24px;font-size:4vh;text-align:center;max-width:80vw"></div><div id="hint">◀ ▶ állomásváltás · OK lejátszás/szünet</div></div><div id="list"></div></div>
+<div id="moncsi" style="display:none;position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:3vh 4vh;border-radius:24px;font-size:4vh;text-align:center;max-width:80vw"></div><div id="wx" style="display:none;position:fixed;top:5vh;right:5vw;background:rgba(0,0,0,.65);padding:2vh 3vh;border-radius:20px;font-size:4.5vh;text-align:center"></div><div id="hint">◀ ▶ állomásváltás · OK lejátszás/szünet</div></div><div id="list"></div></div>
 <script>
 const STATIONS=[{"name": "Christmas FM", "genre": "Karácsonyi rádió", "url": "https://stream1.christmasfm.hu/live.mp3", "slug": "christmas-fm"}, {"name": "Kossuth Rádió", "genre": "Közszolgálati · hírek", "url": "https://icast.connectmedia.hu/4736/mr1.mp3", "slug": "mr1-kossuth-radio"}, {"name": "Petőfi Rádió", "genre": "Pop · közszolgálati", "url": "https://icast.connectmedia.hu/4738/mr2.mp3", "slug": "mr2-petofi-radio"}, {"name": "Bartók Rádió", "genre": "Klasszikus", "url": "https://icast.connectmedia.hu/4741/mr3.mp3", "slug": "mr3-bartok-radio"}, {"name": "Dankó Rádió", "genre": "Népzene · nóta", "url": "https://icast.connectmedia.hu/4748/mr7.mp3", "slug": "danko-radio"}, {"name": "Rádió 1", "genre": "Slágerek", "url": "https://icast.connectmedia.hu/5201/live.mp3", "slug": "radio-1"}, {"name": "Retro Rádió", "genre": "Retro slágerek", "url": "https://icast.connectmedia.hu/5001/live.mp3", "slug": "retro-radio"}, {"name": "Best FM", "genre": "Pop", "url": "https://icast.connectmedia.hu/5101/live.mp3", "slug": "best-fm-budapest"}, {"name": "Base FM", "genre": "Dance · urban", "url": "https://icast.connectmedia.hu/5401/live.mp3", "slug": "base-fm"}, {"name": "Danubius Rádió", "genre": "Pop · rock", "url": "https://stream.danubiusradio.hu/danubius_192k", "slug": "danubius-radio"}, {"name": "Klubrádió", "genre": "Közélet · beszélgetés", "url": "https://a7.asurahosting.com:8160/radio.mp3", "slug": "klubradio"}, {"name": "Zebrádió", "genre": "Zene", "url": "https://stream.zebradio.hu:8443/zebradio", "slug": "zebradio"}, {"name": "Jazzy Rádió", "genre": "Jazz · soul", "url": "https://radio.musorok.org/listen/jazzy/jazzy.mp3", "slug": "jazzy-radio"}, {"name": "Klasszik Rádió 92.1", "genre": "Klasszikus", "url": "https://radio.musorok.org/listen/klasszik/radio.mp3", "slug": "klasszik-radio"}, {"name": "Oxygen The 80s Hits", "genre": "80-as évek", "url": "https://oxygenmusic.hu:8443/oxygenthe80shits", "slug": ""}, {"name": "Oxygen The 90s Hits", "genre": "90-es évek", "url": "https://oxygenmusic.hu:8443/oxygenthe90shits", "slug": ""}, {"name": "Oxygen Magyar Zene", "genre": "Magyar slágerek", "url": "https://oxygenmusic.hu:8443/oxygenmagyarzene", "slug": ""}, {"name": "Oxygen Classic Rock", "genre": "Classic rock", "url": "https://oxygenmusic.hu:8443/oxygenclassicrock", "slug": ""}, {"name": "COOLFM Best Hits", "genre": "Örök slágerek", "url": "https://mediagw.e-tiger.net/stream/zc11", "slug": ""}, {"name": "COOLFM Funky & Soul", "genre": "Funk · soul", "url": "https://mediagw.e-tiger.net/stream/zc25", "slug": ""}, {"name": "Dance Wave!", "genre": "Dance", "url": "https://dancewave.online/dance.mp3", "slug": "dance-wave"}, {"name": "Dance Wave Retro!", "genre": "Retro dance", "url": "https://dancewave.online/retrodance.mp3", "slug": ""}, {"name": "MX Radio – PulsRadio Club", "genre": "Club · dance", "url": "https://icecast.pulsradio.com/mxHD.mp3", "slug": ""}, {"name": "RMF Dance", "genre": "Dance", "url": "https://rs201-krk.rmfstream.pl/rmf_dance", "slug": ""}, {"name": "538 Dance Department", "genre": "Dance · house", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR01.mp3", "slug": ""}, {"name": "Oxygen Music", "genre": "Pop · dance", "url": "https://oxygenmusic.hu:8443/oxygenmusic_192", "slug": "oxygen-music"}, {"name": "Slager FM", "genre": "Slágerek", "url": "https://slagerfm.netregator.hu:7813/slagerfm128.mp3", "slug": "slager-fm"}, {"name": "Cool FM", "genre": "Pop · slágerek", "url": "https://mediagw.e-tiger.net/stream/coolfm", "slug": "coolfm"}];
 let idx=0,playing=true,metaTimer=null,lastTrack="";
@@ -136,6 +136,23 @@ async function announce(at){
  }else setTimeout(done,6000);
 }
 function setAnn(a){if(a&&typeof a==='object'){ANN=Object.assign(ANN,a);annNext();}}
+
+
+// ---- Hőmérséklet kijelzés: 30 mp-enként 10 mp-ig ----
+async function wxShow(){
+ const box=document.getElementById('wx');
+ if(ANN.lat){
+  try{const j=await (await fetch("https://api.open-meteo.com/v1/forecast?latitude="+ANN.lat+"&longitude="+ANN.lon+"&current=temperature_2m,weather_code&timezone=auto")).json();
+   const c=j.current;
+   const desc={0:"derült ☀️",1:"túlnyomóan derült 🌤️",2:"részben felhős ⛅",3:"borult ☁️",45:"ködös 🌫️",48:"ködös 🌫️",51:"szitáló eső 🌦️",53:"szitáló eső 🌦️",55:"szitáló eső 🌧️",61:"eső 🌧️",63:"eső 🌧️",65:"erős eső 🌧️",66:"ónos eső 🌧️",67:"ónos eső 🌧️",71:"havazás ❄️",73:"havazás ❄️",75:"erős havazás ❄️",77:"hódara ❄️",80:"zápor 🌦️",81:"zápor 🌦️",82:"erős zápor 🌧️",85:"hózápor ❄️",86:"hózápor ❄️",95:"zivatar ⛈️",96:"zivatar ⛈️",99:"zivatar ⛈️"}[c.weather_code]||"változékony";
+   box.textContent=Math.round(c.temperature_2m)+"°C · "+desc+(ANN.place?" · "+ANN.place:"");
+   box.style.display='block';
+   setTimeout(()=>box.style.display='none',10000);
+  }catch(e){box.style.display='none';}
+ }
+ setTimeout(wxShow,30000);
+}
+setTimeout(wxShow,2000);
 
 render("","","");
 const opts=new cast.framework.CastReceiverOptions();
